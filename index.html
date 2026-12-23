@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quién quiere ser millonario - Edición Especial de Efemérides Navideñas</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep: #020518;
+      --bg-mid: #08123b;
+      --accent-gold: #f5c542;
+      --accent-cyan: #38bdf8;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Montserrat', sans-serif;
+      background:
+        radial-gradient(circle at 50% 15%, rgba(56, 189, 248, 0.18) 0%, rgba(14, 34, 96, 0.55) 35%, rgba(2, 5, 24, 1) 75%),
+        radial-gradient(circle at 50% 100%, rgba(245, 197, 66, 0.12) 0%, transparent 45%),
+        var(--bg-deep);
+      color: #f8fafc;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .sparkles-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+    .sparkle {
+      position: absolute;
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fff8d6 0%, #f5c542 40%, transparent 75%);
+      opacity: 0.25;
+      animation: twinkle var(--dur, 4s) ease-in-out infinite;
+      animation-delay: var(--delay, 0s);
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.15; transform: scale(0.8); }
+      50% { opacity: 0.9; transform: scale(1.6); }
+    }
+
+    .spotlight-beam {
+      position: fixed;
+      top: -15%;
+      width: 45vw;
+      height: 120vh;
+      pointer-events: none;
+      z-index: 0;
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.08) 0%, rgba(56, 189, 248, 0) 70%);
+      filter: blur(24px);
+    }
+    .beam-left { left: -10%; transform: rotate(22deg); }
+    .beam-right { right: -10%; transform: rotate(-22deg); }
+
+    .logo-ring {
+      position: relative;
+      width: 240px;
+      height: 240px;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, #0c1f63 0%, #050b29 68%, #020518 100%);
+      border: 4px solid #60a5fa;
+      box-shadow:
+        0 0 0 6px rgba(15, 23, 42, 0.9),
+        0 0 0 9px rgba(245, 197, 66, 0.8),
+        0 0 40px rgba(56, 189, 248, 0.45),
+        inset 0 0 35px rgba(56, 189, 248, 0.35);
+    }
+    @media (min-width: 640px) {
+      .logo-ring { width: 280px; height: 280px; }
+    }
+    .logo-ring::before {
+      content: "";
+      position: absolute;
+      inset: 10px;
+      border-radius: 9999px;
+      border: 2px dashed rgba(245, 197, 66, 0.5);
+      animation: spinSlow 40s linear infinite;
+    }
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .question-box {
+      position: relative;
+      background: linear-gradient(180deg, #0a1847 0%, #040a24 55%, #07133a 100%);
+      border: 2px solid #60a5fa;
+      border-radius: 9999px;
+      box-shadow: 0 0 25px rgba(56, 189, 248, 0.25), inset 0 0 20px rgba(56, 189, 248, 0.14);
+    }
+
+    .answer-btn {
+      position: relative;
+      width: 100%;
+      text-align: left;
+      padding: 0.95rem 1.85rem;
+      background: linear-gradient(180deg, #0b1c54 0%, #040b29 52%, #081542 100%);
+      border: 2px solid #4ea3ff;
+      color: #f8fafc;
+      border-radius: 9999px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.22);
+      transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      cursor: pointer;
+    }
+    .answer-btn:hover:not(:disabled) {
+      border-color: #fde047;
+      background: linear-gradient(180deg, #132d7d 0%, #08164a 52%, #10266b 100%);
+      box-shadow: 0 0 20px rgba(250, 204, 21, 0.35), inset 0 1px 2px rgba(255, 255, 255, 0.3);
+      transform: translateY(-1px);
+    }
+    .answer-btn:disabled { cursor: default; }
+    .answer-btn.eliminated { opacity: 0.16; pointer-events: none; filter: grayscale(1); }
+    .answer-btn.selected {
+      background: linear-gradient(180deg, #f59e0b 0%, #d97706 50%, #b45309 100%);
+      border-color: #fef08a;
+      color: #020617;
+      box-shadow: 0 0 28px rgba(245, 158, 11, 0.7);
+    }
+    .answer-btn.selected .opt-letter { color: #020617; }
+    .answer-btn.correct {
+      background: linear-gradient(180deg, #22c55e 0%, #15803d 55%, #166534 100%);
+      border-color: #bbf7d0;
+      color: #ffffff;
+      box-shadow: 0 0 32px rgba(34, 197, 94, 0.85);
+      animation: pulseCorrect 0.35s ease-in-out 4;
+    }
+    .answer-btn.correct .opt-letter { color: #fef08a; }
+    .answer-btn.wrong {
+      background: linear-gradient(180deg, #ef4444 0%, #b91c1c 55%, #991b1b 100%);
+      border-color: #fecaca;
+      color: #ffffff;
+      box-shadow: 0 0 28px rgba(239, 68, 68, 0.75);
+    }
+    .answer-btn.wrong .opt-letter { color: #fecaca; }
+    @keyframes pulseCorrect {
+      0%, 100% { filter: brightness(1); }
+      50% { filter: brightness(1.45); }
+    }
+
+    .lifeline-btn {
+      background: linear-gradient(180deg, #0d2266 0%, #050c2b 100%);
+      border: 2px solid #60a5fa;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.25);
+      transition: all 0.2s ease;
+    }
+    .lifeline-btn:hover:not(:disabled) {
+      border-color: #facc15;
+      box-shadow: 0 0 18px rgba(250, 204, 21, 0.45);
+      transform: translateY(-2px);
+    }
+    .lifeline-btn.used {
+      opacity: 0.38;
+      filter: grayscale(0.8);
+      border-color: #ef4444;
+      cursor: not-allowed;
+      position: relative;
+    }
+    .lifeline-btn.used::after {
+      content: "✕";
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: #ef4444;
+      text-shadow: 0 0 8px rgba(0,0,0,0.9);
+    }
+
+    .gold-cta {
+      background: linear-gradient(180deg, #fde047 0%, #eab308 55%, #ca8a04 100%);
+      color: #020617;
+      border: 2px solid #fef9c3;
+      box-shadow: 0 0 28px rgba(234, 179, 8, 0.5);
+      transition: all 0.2s ease;
+    }
+    .gold-cta:hover {
+      filter: brightness(1.08);
+      transform: translateY(-2px);
+      box-shadow: 0 0 36px rgba(250, 204, 21, 0.7);
+    }
+
+    .confetti-container {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 60;
+    }
+    .confetti-piece {
+      position: absolute;
+      top: -16px;
+      width: 10px;
+      height: 16px;
+      border-radius: 2px;
+      opacity: 0.95;
+      animation: confettiFall var(--fall-dur, 3.2s) linear var(--fall-delay, 0s) forwards;
+    }
+    @keyframes confettiFall {
+      0% { transform: translateY(-20px) rotate(0deg) scale(1); opacity: 1; }
+      85% { opacity: 1; }
+      100% { transform: translateY(108vh) rotate(720deg) scale(0.85); opacity: 0; }
+    }
+
+    .step-pill { transition: all 0.25s ease; }
+    .step-pill.current {
+      background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+      border-color: #fef08a;
+      color: #020617;
+      box-shadow: 0 0 18px rgba(245, 158, 11, 0.65);
+      transform: scale(1.04);
+    }
+    .step-pill.passed {
+      background: linear-gradient(180deg, #22c55e 0%, #15803d 100%);
+      border-color: #bbf7d0;
+      color: #ffffff;
+      box-shadow: 0 0 14px rgba(34, 197, 94, 0.55);
+    }
+  </style>
+</head>
+<body class="relative">
+  <div class="sparkles-bg" id="sparkles"></div>
+  <div class="confetti-container hidden" id="confettiContainer"></div>
+  <div class="spotlight-beam beam-left"></div>
+  <div class="spotlight-beam beam-right"></div>
+
+  <div class="relative z-10 min-h-screen flex flex-col">
+    <header class="w-full max-w-7xl mx-auto px-4 pt-4 pb-2 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-full border-2 border-amber-400 bg-blue-950/90 flex items-center justify-center shadow-[0_0_12px_rgba(245,197,66,0.4)]">
+          <span class="text-sm font-black text-amber-300">★</span>
+        </div>
+        <div class="leading-tight">
+          <p class="text-[11px] uppercase tracking-[0.2em] text-sky-300 font-semibold">Edición Especial</p>
+          <h1 class="text-sm sm:text-base font-extrabold text-amber-300 tracking-wide">Efemérides Navideñas</h1>
+        </div>
+      </div>
+      <button id="toggleSoundBtn" type="button" class="px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold border border-sky-400/70 bg-blue-950/80 hover:border-amber-300 text-sky-100 flex items-center gap-1.5 transition" title="Activar o desactivar sonido">
+        <span id="soundIcon">🔊</span>
+        <span class="hidden sm:inline" id="soundLabel">Sonido ON</span>
+      </button>
+    </header>
+
+    <main id="startScreen" class="flex-1 flex flex-col items-center justify-center px-4 py-8 text-center">
+      <div class="logo-ring mb-7">
+        <div class="text-center px-5 z-10">
+          <p class="text-[11px] sm:text-xs uppercase tracking-[0.28em] text-sky-300 font-bold mb-1">Ruleta de Minijuegos</p>
+          <div class="text-xl sm:text-2xl font-black uppercase leading-tight text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)]">
+            QUIÉN QUIERE<br />SER<br />
+            <span class="text-amber-300 text-2xl sm:text-3xl">MILLONARIO</span>
+          </div>
+          <div class="mt-2 h-[2px] w-20 mx-auto bg-gradient-to-r from-transparent via-amber-400 to-transparent"></div>
+          <p class="text-[10px] sm:text-[11px] uppercase tracking-[0.22em] text-amber-200/90 mt-1.5 font-semibold">Reto de 3 Preguntas</p>
+        </div>
+      </div>
+
+      <p class="max-w-xl text-sm sm:text-base text-sky-100/90 mb-6 leading-relaxed">
+        Responde correctamente <strong>3 preguntas seguidas</strong> de efemérides navideñas para ganar el reto e ir a elegir tu regalo. ¡Si fallas una, deberás esperar tu próximo turno para girar la rueda!
+      </p>
+
+      <div class="mb-7 px-4 py-1.5 rounded-full border border-sky-400/40 bg-blue-950/70 text-xs font-semibold text-sky-200">
+        Preguntas disponibles en esta sesión: <span id="remainingDeckBadge" class="text-amber-300 font-extrabold">84/84</span>
+      </div>
+
+      <button id="startGameBtn" type="button" class="gold-cta px-12 py-4 rounded-full text-lg font-black uppercase tracking-wider cursor-pointer">
+        Jugar
+      </button>
+
+      <div class="mt-6 flex flex-wrap justify-center gap-4 text-xs text-sky-300/80">
+        <span>✨ 50:50</span>
+        <span>📞 Llamada a un amigo</span>
+        <span>📊 Ayuda del público</span>
+      </div>
+    </main>
+
+    <main id="gameScreen" class="hidden flex-1 w-full max-w-5xl mx-auto px-4 pb-8 pt-2">
+      <div class="flex flex-col gap-5">
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-4 bg-slate-950/55 border border-sky-500/35 rounded-2xl px-4 py-3.5 backdrop-blur-sm">
+          <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
+            <div class="px-3 py-1 rounded-full bg-blue-900/80 border border-sky-400/60 text-xs sm:text-sm font-bold text-sky-100">
+              Pregunta <span id="questionCounter" class="text-amber-300">1/3</span>
+            </div>
+            <div id="stepIndicators" class="flex items-center gap-2">
+              <div data-step="0" class="step-pill w-8 h-8 rounded-full border-2 border-sky-400/60 bg-blue-950/90 flex items-center justify-center text-xs font-black text-sky-100">1</div>
+              <div class="w-4 h-[2px] bg-sky-500/40"></div>
+              <div data-step="1" class="step-pill w-8 h-8 rounded-full border-2 border-sky-400/60 bg-blue-950/90 flex items-center justify-center text-xs font-black text-sky-100">2</div>
+              <div class="w-4 h-[2px] bg-sky-500/40"></div>
+              <div data-step="2" class="step-pill w-8 h-8 rounded-full border-2 border-sky-400/60 bg-blue-950/90 flex items-center justify-center text-xs font-black text-sky-100">3</div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button id="lifeline5050" type="button" class="lifeline-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-black text-sky-100" title="50:50: elimina dos opciones incorrectas">50:50</button>
+            <button id="lifelinePhone" type="button" class="lifeline-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold text-sky-100 flex items-center gap-1" title="Llamada a un amigo"><span>📞</span><span class="hidden sm:inline">Amigo</span></button>
+            <button id="lifelineAudience" type="button" class="lifeline-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold text-sky-100 flex items-center gap-1" title="Ayuda del público"><span>📊</span><span class="hidden sm:inline">Público</span></button>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-center gap-3 min-h-[28px]">
+          <span id="categoryBadge" class="px-3 py-0.5 rounded-full text-[11px] uppercase tracking-widest font-bold bg-sky-500/15 border border-sky-400/40 text-sky-200">Historia</span>
+          <span id="statusMessage" class="text-xs sm:text-sm font-bold text-amber-300 tracking-wide"></span>
+        </div>
+
+        <div class="question-box px-6 sm:px-10 py-7 sm:py-9 text-center">
+          <h2 id="questionText" class="text-lg sm:text-2xl font-bold leading-snug text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]">Cargando pregunta...</h2>
+        </div>
+
+        <div id="optionsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4 mt-1">
+          <button type="button" data-index="0" class="answer-btn flex items-center gap-3"><span class="opt-letter text-amber-300 font-black text-base sm:text-lg min-w-[24px]">A:</span><span class="opt-text text-sm sm:text-base font-semibold leading-snug"></span></button>
+          <button type="button" data-index="1" class="answer-btn flex items-center gap-3"><span class="opt-letter text-amber-300 font-black text-base sm:text-lg min-w-[24px]">B:</span><span class="opt-text text-sm sm:text-base font-semibold leading-snug"></span></button>
+          <button type="button" data-index="2" class="answer-btn flex items-center gap-3"><span class="opt-letter text-amber-300 font-black text-base sm:text-lg min-w-[24px]">C:</span><span class="opt-text text-sm sm:text-base font-semibold leading-snug"></span></button>
+          <button type="button" data-index="3" class="answer-btn flex items-center gap-3"><span class="opt-letter text-amber-300 font-black text-base sm:text-lg min-w-[24px]">D:</span><span class="opt-text text-sm sm:text-base font-semibold leading-snug"></span></button>
+        </div>
+
+        <div id="feedbackPanel" class="hidden rounded-2xl border border-emerald-400/60 bg-blue-950/85 px-5 py-4 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-[0_0_25px_rgba(34,197,94,0.22)]">
+          <div class="text-center sm:text-left">
+            <p id="feedbackTitle" class="text-sm font-extrabold uppercase tracking-wider text-emerald-300 mb-0.5">¡Respuesta correcta!</p>
+            <p id="feedbackDetail" class="text-xs sm:text-sm text-sky-100/90"></p>
+          </div>
+          <button id="nextQuestionBtn" type="button" class="gold-cta shrink-0 px-7 py-3 rounded-full text-sm font-black uppercase tracking-wider cursor-pointer">Siguiente pregunta</button>
+        </div>
+      </div>
+    </main>
+
+    <div id="lifelineModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="w-full max-w-md rounded-2xl border-2 border-sky-400 bg-gradient-to-b from-[#0b1d59] to-[#040a24] p-6 shadow-[0_0_40px_rgba(56,189,248,0.35)]">
+        <div class="flex items-center justify-between mb-4">
+          <h3 id="lifelineModalTitle" class="text-base sm:text-lg font-extrabold text-amber-300 flex items-center gap-2"></h3>
+          <button id="closeLifelineModal" type="button" class="text-sky-200 hover:text-white text-2xl font-bold leading-none px-1">&times;</button>
+        </div>
+        <div id="lifelineModalBody" class="text-sm text-sky-100 leading-relaxed"></div>
+        <button id="confirmLifelineModal" type="button" class="mt-5 w-full gold-cta py-2.5 rounded-full text-sm font-black uppercase tracking-wider cursor-pointer">Entendido</button>
+      </div>
+    </div>
+
+    <main id="endScreen" class="hidden flex-1 flex flex-col items-center justify-center px-4 py-10 text-center">
+      <div id="endCard" class="w-full max-w-xl rounded-3xl border-2 border-amber-400/80 bg-gradient-to-b from-[#0a1847]/95 to-[#03081c]/95 p-8 shadow-[0_0_45px_rgba(245,197,66,0.28)]">
+        <div id="endEmoji" class="text-6xl mb-3">🎁</div>
+        <p id="endSubtitle" class="text-xs uppercase tracking-[0.25em] font-bold text-sky-300 mb-2">Fin de la ronda</p>
+        <h2 id="endTitle" class="text-2xl sm:text-4xl font-black text-amber-300 mb-5 leading-tight">¡Felicitaciones! Anda a elegir tu regalo</h2>
+        <div id="endDetailBox" class="rounded-2xl border border-sky-400/40 bg-slate-950/65 py-4 px-5 mb-6 text-left">
+          <p id="endSummary" class="text-sm sm:text-base text-sky-100 leading-relaxed text-center"></p>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-3 justify-center">
+          <button id="playAgainBtn" type="button" class="gold-cta px-8 py-3.5 rounded-full text-sm sm:text-base font-black uppercase tracking-wider cursor-pointer">Nueva partida / Siguiente jugador</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const sfx = {
+      ctx: null,
+      enabled: true,
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
+      },
+      tone(freq, duration, type = "sine", gain = 0.08, delay = 0) {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.exponentialRampToValueAtTime(gain, now + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        osc.connect(g);
+        g.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.03);
+      },
+      lockIn() { this.tone(220, 0.35, "triangle", 0.08, 0); this.tone(330, 0.45, "sine", 0.05, 0.08); },
+      correct() { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.tone(f, 0.22, "triangle", 0.09, i * 0.08)); },
+      wrong() { [260, 210, 155].forEach((f, i) => this.tone(f, 0.28, "sawtooth", 0.07, i * 0.14)); },
+      lifeline() { [440, 587.33, 880].forEach((f, i) => this.tone(f, 0.14, "sine", 0.07, i * 0.06)); },
+      victory() { [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => this.tone(f, 0.3, "triangle", 0.1, i * 0.1)); }
+    };
+
+    const QUESTIONS_BANK = [
+      { category: "Historia", q: "¿En qué año se celebró por primera vez la Navidad el 25 de diciembre según los registros romanos?", options: ["336 d. C.", "100 d. C.", "525 d. C.", "753 a. C."], answer: 0, fact: "El Cronógrafo del 354 registra el 25 de diciembre de 336 como fecha de conmemoración en Roma." },
+      { category: "Historia", q: "¿Qué papa fijó la fecha del 25 de diciembre o consolidó la tradición en el siglo IV?", options: ["Julio I", "Gregorio Magno", "León I", "Pío V"], answer: 0, fact: "La tradición atribuye al papa Julio I la confirmación oficial del 25 de diciembre en el siglo IV." },
+      { category: "Tradiciones", q: "¿En qué año se instaló el primer pesebre viviente documentado por San Francisco de Asís?", options: ["1223", "1099", "1348", "1492"], answer: 0, fact: "San Francisco creó el pesebre de Greccio en Italia en la Nochebuena de 1223." },
+      { category: "Historia", q: "¿En qué país nació San Nicolás de Bari, inspiración histórica de Papá Noel?", options: ["Actual Turquía", "Finlandia", "Noruega", "Grecia"], answer: 0, fact: "Nació en Patara, en la región de Licia (actual Turquía), y fue obispo de Mira." },
+      { category: "Ciencia y Espacio", q: "¿En qué fecha histórica el Apolo 8 orbitó la Luna y leyó el Génesis en vivo?", options: ["24 de diciembre de 1968", "25 de diciembre de 1972", "20 de diciembre de 1969", "24 de diciembre de 1965"], answer: 0, fact: "Frank Borman, Jim Lovell y William Anders transmitieron desde la órbita lunar en Nochebuena de 1968." },
+      { category: "Historia", q: "¿Qué tregua espontánea ocurrió en el Frente Occidental durante la Navidad de 1914?", options: ["La Tregua de Navidad", "El Pacto de Verdún", "La Paz del Somme", "El Armisticio de Ypres"], answer: 0, fact: "Soldados aliados y alemanes suspendieron combates, cantaron villancicos y jugaron al fútbol." },
+      { category: "Literatura", q: "¿En qué año publicó Charles Dickens 'Canción de Navidad' ('A Christmas Carol')?", options: ["1843", "1812", "1870", "1899"], answer: 0, fact: "Salió a la venta el 19 de diciembre de 1843 y agotó su primera tirada en días." },
+      { category: "Música", q: "¿En qué país se compuso y estrenó 'Noche de paz' ('Stille Nacht') en 1818?", options: ["Austria", "Alemania", "Suiza", "Bélgica"], answer: 0, fact: "Franz Xaver Gruber y Joseph Mohr la crearon en Oberndorf bei Salzburg, Austria." },
+      { category: "Tradiciones", q: "¿En qué ciudad se enciende cada año el famoso árbol de Navidad del Rockefeller Center?", options: ["Nueva York", "Chicago", "Boston", "Montreal"], answer: 0, fact: "La primera iluminación oficial con empleados ocurrió en 1931 durante la Gran Depresión." },
+      { category: "Historia", q: "¿Qué país prohibió temporalmente la Navidad entre 1647 y 1660 bajo el gobierno puritano?", options: ["Inglaterra", "España", "Portugal", "Polonia"], answer: 0, fact: "El Parlamento puritano de Oliver Cromwell suprimió las celebraciones navideñas." },
+      { category: "Arte y Cultura", q: "¿Qué marca popularizó en el siglo XX la imagen moderna de Papá Noel con traje rojo y ribete blanco?", options: ["Coca-Cola", "Pepsi", "Nestlé", "Hershey's"], answer: 0, fact: "Las ilustraciones de Haddon Sundblom desde 1931 consolidaron ese icono global." },
+      { category: "Tradiciones", q: "¿En qué fecha se celebra el Día de San Esteban / Boxing Day en países de la Commonwealth?", options: ["26 de diciembre", "24 de diciembre", "28 de diciembre", "31 de diciembre"], answer: 0, fact: "El 26 de diciembre es feriado tradicional en el Reino Unido, Canadá, Australia y otros países." },
+      { category: "Historia", q: "¿Qué batalla decisiva de la Guerra de Independencia de EE. UU. libró George Washington la noche del 25 de diciembre de 1776?", options: ["Batalla de Trenton", "Batalla de Saratoga", "Batalla de Yorktown", "Batalla de Bunker Hill"], answer: 0, fact: "Tras cruzar el río Delaware helado, sorprendió a las fuerzas de Hesse en Trenton." },
+      { category: "Música", q: "¿En qué año se estrenó el ballet 'El cascanueces' de Piotr Ilich Chaikovski?", options: ["1892", "1876", "1905", "1914"], answer: 0, fact: "Se estrenó en San Petersburgo el 18 de diciembre de 1892." },
+      { category: "Tradiciones", q: "¿Qué país popularizó la tradición de comer 12 uvas a medianoche en Año Nuevo a principios del siglo XX?", options: ["España", "Italia", "Brasil", "Grecia"], answer: 0, fact: "La costumbre se extendió desde el Levante español y luego a varios países hispanohablantes." },
+      { category: "Cine y TV", q: "¿En qué año se estrenó el clásico navideño '¡Qué bello es vivir!' de Frank Capra?", options: ["1946", "1939", "1954", "1962"], answer: 0, fact: "Protagonizada por James Stewart, se estrenó en diciembre de 1946." },
+      { category: "Historia", q: "¿En qué fecha fue coronado Carlomagno como emperador en Roma, coincidiendo con la Navidad?", options: ["25 de diciembre del 800", "25 de diciembre del 751", "25 de diciembre del 843", "25 de diciembre del 900"], answer: 0, fact: "El papa León III lo coronó en la basílica de San Pedro en la Navidad del año 800." },
+      { category: "Tradiciones", q: "¿Qué flor originaria de México se asocia mundialmente con la Navidad?", options: ["Nochebuena (Poinsettia)", "Hortensia", "Camelia", "Lavanda"], answer: 0, fact: "Joel Roberts Poinsett la llevó a EE. UU. en el siglo XIX, de ahí su nombre en inglés." },
+      { category: "Música", q: "¿Qué cantante lanzó en 1994 el éxito 'All I Want for Christmas Is You'?", options: ["Mariah Carey", "Whitney Houston", "Céline Dion", "Brenda Lee"], answer: 0, fact: "Apareció en su álbum 'Merry Christmas' de 1994 y se convirtió en un clásico anual." },
+      { category: "Historia", q: "¿Qué documento disolvió formalmente la Unión Soviética el 25 de diciembre de 1991?", options: ["La renuncia de Gorbachov", "El Tratado de Versalles", "El Pacto de Varsovia", "La Carta de Helsinki"], answer: 0, fact: "Mijaíl Gorbachov dimitió como presidente de la URSS el 25 de diciembre de 1991." },
+      { category: "Tradiciones", q: "¿En qué país se originó la costumbre moderna del árbol de Navidad decorado en el siglo XVI?", options: ["Alemania", "Suecia", "Rusia", "Irlanda"], answer: 0, fact: "La tradición del abeto decorado se documentó tempranamente en territorios germánicos y bálticos." },
+      { category: "Literatura", q: "¿Qué poema de 1823 popularizó la imagen de los ocho renos tirando del trineo?", options: ["'La visita de San Nicolás'", "'El cuervo'", "'Himno a la Navidad'", "'Cartas de Papá Noel'"], answer: 0, fact: "También conocido como 'La noche anterior a Navidad', atribuido a Clement Clarke Moore." },
+      { category: "Cine y TV", q: "¿En qué año se estrenó 'Mi pobre angelito' ('Home Alone')?", options: ["1990", "1985", "1994", "1998"], answer: 0, fact: "Escrita por John Hughes y dirigida por Chris Columbus, llegó a cines en noviembre de 1990." },
+      { category: "Tradiciones", q: "¿Qué dulce tradicional español se consume especialmente en Navidad y tiene origen árabe-medieval?", options: ["Turrón", "Panettone", "Stollen", "Bûche de Noël"], answer: 0, fact: "El turrón tiene raíces documentadas en la península ibérica desde la Edad Media." },
+      { category: "Historia", q: "¿Qué explorador neerlandés avistó la Isla de Navidad en el océano Índico el 25 de diciembre de 1643?", options: ["William Mynors", "James Cook", "Abel Tasman", "Vasco da Gama"], answer: 0, fact: "El capitán William Mynors la bautizó Christmas Island por la fecha del avistamiento." },
+      { category: "Música", q: "¿Quién compuso el 'Oratorio de Navidad' (BWV 248)?", options: ["Johann Sebastian Bach", "Wolfgang Amadeus Mozart", "Antonio Vivaldi", "Georg Friedrich Händel"], answer: 0, fact: "Bach lo estrenó en Leipzig entre diciembre de 1734 y enero de 1735." },
+      { category: "Tradiciones", q: "¿En qué país es tradición esconder una figura o pepinillo en el árbol, o regalar libros en Nochebuena ('Jólabókaflóð')?", options: ["Islandia", "Dinamarca", "Países Bajos", "Portugal"], answer: 0, fact: "La 'inundación de libros de Navidad' es una tradición cultural muy arraigada en Islandia." },
+      { category: "Historia", q: "¿En qué año se envió el primer mensaje de Navidad por telégrafo transatlántico o postal ilustrada masiva?", options: ["1843 (primera tarjeta comercial)", "1790", "1910", "1935"], answer: 0, fact: "Sir Henry Cole encargó en Londres en 1843 la primera tarjeta navideña impresa comercial." },
+      { category: "Tradiciones", q: "¿Qué festividad judía de ocho días suele coincidir en diciembre con la época navideña?", options: ["Janucá", "Yom Kipur", "Pésaj", "Sucot"], answer: 0, fact: "Janucá conmemora la rededicación del Segundo Templo de Jerusalén." },
+      { category: "Ciencia y Espacio", q: "¿Qué sonda espacial entró en órbita alrededor de un asteroide o cometario? No: ¿qué misión envió la primera postal espacial navideña en 1958?", options: ["SCORE", "Voyager 1", "Sputnik 1", "Apollo 11"], answer: 0, fact: "El satélite SCORE transmitió el mensaje navideño de Dwight D. Eisenhower en diciembre de 1958." },
+      { category: "Tradiciones", q: "¿En qué ciudad italiana nació el panettone como bollo navideño tradicional?", options: ["Milán", "Nápoles", "Venecia", "Florencia"], answer: 0, fact: "El panettone es un emblema gastronómico navideño de Milán." },
+      { category: "Historia", q: "¿Qué rey franco se convirtió al cristianismo la Navidad de 496 o 498 según la tradición?", options: ["Clodoveo I", "Carlos Martel", "Pipino el Breve", "Hugo Capeto"], answer: 0, fact: "El bautismo de Clodoveo marcó un hito en la historia de la Galia franca." },
+      { category: "Música", q: "¿Qué dúo lanzó en 1984 el sencillo benéfico 'Last Christmas'?", options: ["Wham!", "Erasure", "Pet Shop Boys", "Duran Duran"], answer: 0, fact: "George Michael escribió y produjo 'Last Christmas' para Wham! en 1984." },
+      { category: "Tradiciones", q: "¿En qué fecha se celebra el Día de los Santos Inocentes en gran parte del mundo hispanohablante?", options: ["28 de diciembre", "24 de diciembre", "30 de diciembre", "2 de enero"], answer: 0, fact: "El 28 de diciembre reúne conmemoración histórica y bromas tradicionales." },
+      { category: "Literatura", q: "¿Quién escribió las 'Cartas de Papá Noel' ('The Father Christmas Letters') para sus hijos?", options: ["J. R. R. Tolkien", "C. S. Lewis", "Roald Dahl", "Arthur Conan Doyle"], answer: 0, fact: "Tolkien las ilustraba y redactaba cada diciembre entre 1920 y 1943." },
+      { category: "Historia", q: "¿En qué año se emitió por primera vez el mensaje navideño real televisado de la monarquía británica?", options: ["1957", "1932", "1975", "1989"], answer: 0, fact: "Isabel II dio el primer mensaje navideño televisado en 1957 (por radio empezó en 1932)." },
+
+      // 48 preguntas adicionales (Total: 84)
+      { category: "Historia", q: "¿En qué año se celebró por primera vez el desfile del Día de Acción de Gracias de Macy's que cierra con Papá Noel?", options: ["1924", "1898", "1941", "1960"], answer: 0, fact: "Comenzó en 1924 en Nueva York y se consolidó como antesala televisiva de la temporada navideña." },
+      { category: "Historia", q: "¿Qué ciudad alemana alberga uno de los mercados navideños más antiguos documentados, el Striezelmarkt?", options: ["Dresde", "Múnich", "Hamburgo", "Colonia"], answer: 0, fact: "Sus orígenes se remontan a 1434 en Dresde." },
+      { category: "Tradiciones", q: "¿Qué nombre recibe el tronco navideño de chocolate tradicional de la gastronomía francesa?", options: ["Bûche de Noël", "Panforte", "Roscón", "Kugelhopf"], answer: 0, fact: "Reinterpreta en repostería la antigua costumbre de quemar un tronco grande en el hogar." },
+      { category: "Tradiciones", q: "¿Qué se esconde tradicionalmente dentro del Roscón de Reyes en España y parte de Latinoamérica?", options: ["Una figurita y un haba", "Una moneda de plata y una nuez", "Una bellota y un cascabel", "Un anillo y una canela"], answer: 0, fact: "Quien halla la figura suele coronarse y a quien le toca el haba paga el roscón." },
+      { category: "Música", q: "¿Qué villancico fue compuesto en 1847 por Adolphe Adam sobre un poema francés de Placide Cappeau?", options: ["'Oh Holy Night' ('Cantique de Noël')", "'Adeste Fideles'", "'Deck the Halls'", "'Joy to the World'"], answer: 0, fact: "'Minuit, chrétiens' se estrenó en Roquemaure, Francia, en 1847." },
+      { category: "Música", q: "¿En qué año grabó Elvis Presley su popular álbum 'Elvis' Christmas Album'?", options: ["1957", "1954", "1963", "1968"], answer: 0, fact: "Incluyó 'Blue Christmas' y 'Santa Claus Is Back in Town'." },
+      { category: "Música", q: "¿Qué banda británica lanzó en 1973 'Merry Xmas Everybody'?", options: ["Slade", "Queen", "The Kinks", "Oasis"], answer: 0, fact: "Fue número uno en el Reino Unido en la Navidad de 1973." },
+      { category: "Música", q: "¿Qué canción navideña de 1942 fue interpretada por Bing Crosby en 'Holiday Inn'?", options: ["'White Christmas'", "'Silver Bells'", "'Rudolph the Red-Nosed Reindeer'", "'Jingle Bell Rock'"], answer: 0, fact: "Compuesta por Irving Berlin, es uno de los sencillos más vendidos de la historia." },
+      { category: "Cine y TV", q: "¿Qué película de 1983 gira en torno al deseo infantil de recibir un rifle de aire comprimido Red Ryder?", options: ["'A Christmas Story'", "'Elf'", "'Gremlins'", "'Klaus'"], answer: 0, fact: "Basada en relatos de Jean Shepherd, se emite en maratones cada diciembre." },
+      { category: "Cine y TV", q: "¿Qué película navideña animada de 2019 fue dirigida por Sergio Pablos y nominada al Óscar?", options: ["'Klaus'", "'Polar Express'", "'Arthur Christmas'", "'Rise of the Guardians'"], answer: 0, fact: "Reimagina el origen de Papá Noel mediante animación tradicional con iluminación avanzada." },
+      { category: "Cine y TV", q: "¿En qué año se estrenó 'Duro de matar' ('Die Hard'), cuya condición de película navideña es un debate clásico?", options: ["1988", "1982", "1992", "1995"], answer: 0, fact: "Transcurre durante la fiesta de Nochebuena del edificio Nakatomi en Los Ángeles." },
+      { category: "Literatura", q: "¿Qué cuento navideño de O. Henry (1905) trata sobre una pareja que vende sus bienes más preciados para comprarse regalos?", options: ["'El regalo de los Reyes Magos'", "'El abeto'", "'La niña de los fósforos'", "'El soldadito de plomo'"], answer: 0, fact: "'The Gift of the Magi' es uno de los relatos breves más reeditados de la temporada." },
+      { category: "Literatura", q: "¿Quién escribió el cuento 'La niña de los fósforos' (1845)?", options: ["Hans Christian Andersen", "Hermanos Grimm", "Oscar Wilde", "Charles Perrault"], answer: 0, fact: "El autor danés publicó este relato ambientado en la víspera de Año Nuevo." },
+      { category: "Historia", q: "¿En qué fecha de 1979 inició la Unión Soviética su intervención militar en Afganistán, en plena época navideña?", options: ["24-25 de diciembre de 1979", "25 de diciembre de 1975", "24 de diciembre de 1985", "26 de diciembre de 1981"], answer: 0, fact: "El despliegue comenzó a fines de diciembre de 1979." },
+      { category: "Historia", q: "¿Qué tratado de paz puso fin a la Guerra de 1812 y fue firmado en Nochebuena de 1814?", options: ["Tratado de Gante", "Tratado de Utrecht", "Tratado de París", "Tratado de Viena"], answer: 0, fact: "Se firmó en Gante el 24 de diciembre de 1814." },
+      { category: "Historia", q: "¿En qué fecha de 1941 el primer ministro Winston Churchill y Franklin D. Roosevelt encendieron el Árbol Nacional en Washington?", options: ["24 de diciembre de 1941", "25 de diciembre de 1939", "24 de diciembre de 1945", "25 de diciembre de 1943"], answer: 0, fact: "Fue un acto simbólico durante la Segunda Guerra Mundial." },
+      { category: "Tradiciones", q: "¿Qué ciudad sueca celebra con especial relevancia el Día de Santa Lucía el 13 de diciembre?", options: ["Estocolmo", "Oslo", "Helsinki", "Copenhague"], answer: 0, fact: "La procesión de luces de Santa Lucía marca el inicio de las fiestas en Suecia." },
+      { category: "Tradiciones", q: "¿Qué animal protagoniza la tradición del 'Gävlebocken' en Suecia cada diciembre?", options: ["Una cabra de paja gigante", "Un reno de hielo", "Un oso de madera", "Un búho de nieve"], answer: 0, fact: "Se instala en Gävle desde 1966 y es famosa por su historial de incidentes." },
+      { category: "Tradiciones", q: "¿En qué país se celebra 'La Posada' con procesiones y piñatas entre el 16 y el 24 de diciembre?", options: ["México", "Perú", "Colombia", "Chile"], answer: 0, fact: "Las posadas recrean el peregrinaje previo a la Navidad." },
+      { category: "Tradiciones", q: "¿Qué comida es un clásico de Nochebuena en Japón por una campaña publicitaria de los años 70?", options: ["Pollo frito (KFC)", "Sopa de miso", "Ramen picante", "Tempura de camarón"], answer: 0, fact: "La campaña 'Kurisumasu ni wa Kentakkii' impulsó esa costumbre moderna." },
+      { category: "Ciencia y Espacio", q: "¿Qué telescopio espacial fue lanzado el 25 de diciembre de 2021?", options: ["James Webb", "Hubble", "Spitzer", "Kepler"], answer: 0, fact: "Despegó desde Guayana Francesa en la mañana de Navidad de 2021." },
+      { category: "Ciencia y Espacio", q: "¿Qué misión espacial de la ESA llegó a Marte o orbitó el planeta rojo el 25 de diciembre de 2003?", options: ["Mars Express", "Rosetta", "Giove-A", "BepiColombo"], answer: 0, fact: "Mars Express entró en órbita marciana en Navidad de 2003 (su módulo Beagle 2 se perdió)." },
+      { category: "Tradiciones", q: "¿Qué adorno navideño se colocaba originalmente en los árboles en Alemania antes de las luces eléctricas?", options: ["Velas de cera", "Guirnaldas de neón", "Esferas de plástico", "Cintas de aluminio"], answer: 0, fact: "Las velas fueron reemplazadas gradualmente por luces eléctricas a fines del siglo XIX y principios del XX." },
+      { category: "Historia", q: "¿En qué año se patentó o popularizó la primera serie de luces eléctricas navideñas para el hogar?", options: ["1882 (Edward H. Johnson)", "1850", "1915", "1938"], answer: 0, fact: "Edward H. Johnson, colaborador de Edison, iluminó su árbol en Nueva York en 1882." },
+      { category: "Tradiciones", q: "¿Qué país celebra el 'Tió de Nadal' o 'Caga Tió' en Cataluña?", options: ["España", "Francia", "Andorra", "Portugal"], answer: 0, fact: "Es un tronco sonriente cubierto con una manta que 'regala' dulces al golpearlo con canciones." },
+      { category: "Tradiciones", q: "¿Cómo se llama el mercado navideño tradicional de Estrasburgo, conocido como 'Christkindelsmärik'?", options: ["Mercado de Niño Jesús", "Mercado de San Esteban", "Feria del Solsticio", "Mercado de Invierno"], answer: 0, fact: "Documentado desde 1570, es uno de los más antiguos de Europa." },
+      { category: "Música", q: "¿Quién escribió la música del villancico 'Silent Night' en 1818?", options: ["Franz Xaver Gruber", "Ludwig van Beethoven", "Johannes Brahms", "Robert Schumann"], answer: 0, fact: "Gruber compuso la melodía para voz y guitarra en pocas horas." },
+      { category: "Música", q: "¿Qué canción de 1958 de Brenda Lee se volvió un clásico de las listas decembrinas?", options: ["'Rockin' Around the Christmas Tree'", "'Do They Know It's Christmas?'", "'Feliz Navidad'", "'Have Yourself a Merry Little Christmas'"], answer: 0, fact: "Alcanzó el puesto #1 en Estados Unidos décadas después de su estreno." },
+      { category: "Música", q: "¿En qué año lanzó José Feliciano el villancico bilingüe 'Feliz Navidad'?", options: ["1970", "1962", "1981", "1990"], answer: 0, fact: "Se grabó en 1970 y es uno de los temas navideños más radiados del mundo." },
+      { category: "Cine y TV", q: "¿Qué personaje verde creó el Dr. Seuss en 1957 para criticar el materialismo navideño?", options: ["El Grinch", "Scrooge", "Jack Frost", "Krampus"], answer: 0, fact: "Apareció en 'How the Grinch Stole Christmas!' y tuvo célebres adaptaciones audiovisuales." },
+      { category: "Cine y TV", q: "¿Qué película de 1954 protagonizada por Bing Crosby y Danny Kaye popularizó 'Sisters'?", options: ["'White Christmas'", "'Miracle on 34th Street'", "'It's a Wonderful Life'", "'The Bishop's Wife'"], answer: 0, fact: "Fue la primera película en estrenarse en el formato VistaVision." },
+      { category: "Cine y TV", q: "¿En qué año se estrenó la versión original de 'De ilusión también se vive' ('Miracle on 34th Street')?", options: ["1947", "1938", "1956", "1965"], answer: 0, fact: "Ganó tres premios Óscar, incluyendo Mejor Actor de Reparto para Edmund Gwenn." },
+      { category: "Tradiciones", q: "¿Qué planta se suele colgar en los marcos de puertas en la tradición anglosajona para invitar a un beso?", options: ["Muérdago", "Romero", "Hiedra", "Eucalipto"], answer: 0, fact: "La costumbre proviene de mitologías europeas y se consolidó en la época victoriana." },
+      { category: "Tradiciones", q: "¿Qué país tiene como tradición navideña la 'Wigilia' con doce platos sin carne?", options: ["Polonia", "Irlanda", "Austria", "Bélgica"], answer: 0, fact: "La cena de Nochebuena polaca comienza al aparecer la primera estrella." },
+      { category: "Historia", q: "¿Qué emperador romano instituyó el festival del 'Sol Invictus' el 25 de diciembre en el 274 d. C.?", options: ["Aureliano", "Trajano", "Adriano", "Nerón"], answer: 0, fact: "El solsticio y las fiestas solares romanas influyeron en el calendario tardío de la Antigüedad." },
+      { category: "Historia", q: "¿En qué año se declaró oficialmente feriado federal la Navidad en Estados Unidos?", options: ["1870", "1776", "1812", "1920"], answer: 0, fact: "El Congreso estadounidense la convirtió en feriado federal en junio de 1870." },
+      { category: "Tradiciones", q: "¿Qué nombre recibe el pan dulce navideño alemán cubierto de azúcar glas, símbolo del Niño envuelto?", options: ["Stollen", "Brioche", "Focaccia", "Challah"], answer: 0, fact: "El Dresdner Christstollen es una especialidad protegida de Sajonia." },
+      { category: "Tradiciones", q: "¿Qué fruta cítrica suele colocarse dentro de las medias navideñas en muchas casas europeas?", options: ["Mandarina o naranja", "Manzana verde", "Pera", "Kiwi"], answer: 0, fact: "Simboliza prosperidad y el oro asociado a la leyenda de San Nicolás." },
+      { category: "Literatura", q: "¿Quién escribió el poema 'A Child's Christmas in Wales'?", options: ["Dylan Thomas", "W. B. Yeats", "Seamus Heaney", "T. S. Eliot"], answer: 0, fact: "Evoca con humor y nostalgia las navidades de infancia en Gales." },
+      { category: "Música", q: "¿Qué supergrupo benéfico grabó 'Do They Know It's Christmas?' en 1984?", options: ["Band Aid", "Live Aid", "USA for Africa", "Traveling Wilburys"], answer: 0, fact: "Impulsado por Bob Geldof y Midge Ure para recaudar fondos contra la hambruna en Etiopía." },
+      { category: "Música", q: "¿Qué villancico tradicional inglés solicita 'una taza de buena voluntad' ('Auld Lang Syne')?", options: ["Es un canto de Año Nuevo", "Es un canto de Epifanía", "Es un canto de Adviento", "Es un canto de Pascua"], answer: 0, fact: "Basado en un poema de Robert Burns, se entona al recibir el Año Nuevo." },
+      { category: "Tradiciones", q: "¿Qué día marca tradicionalmente el final de las Doce Días de Navidad en el calendario cristiano?", options: ["5 de enero (víspera de Epifanía)", "26 de diciembre", "31 de diciembre", "1 de enero"], answer: 0, fact: "El ciclo culmina con la Epifanía / Día de Reyes el 6 de enero." },
+      { category: "Historia", q: "¿En qué ciudad de Belén o Tierra Santa se sitúa la Basílica de la Natividad, declarada Patrimonio de la Humanidad?", options: ["Belén", "Nazaret", "Jericó", "Hebrón"], answer: 0, fact: "La basílica actual conserva mosaicos y estructuras de los siglos IV y VI." },
+      { category: "Tradiciones", q: "¿Qué objeto de cristal o cerámica se cuelga en algunos hogares como símbolo de paz y prosperidad navideña?", options: ["Esfera / bola navideña", "Campana de hierro", "Reloj de arena", "Brújula"], answer: 0, fact: "Las esferas de vidrio soplado surgieron en el siglo XIX en Alemania como alternativa a frutas y nueces." },
+      { category: "Cine y TV", q: "¿Qué película de 2003 entrelaza varias historias románticas y familiares en el Londres de Navidad?", options: ["'Love Actually'", "'Notting Hill'", "'Four Weddings and a Funeral'", "'About Time'"], answer: 0, fact: "Escrita y dirigida por Richard Curtis, se estrenó en noviembre de 2003." },
+      { category: "Historia", q: "¿Qué acontecimiento ocurrió el 25 de diciembre de 1926 que marcó el inicio de una era en Japón?", options: ["Falleció el emperador Taishō y comenzó la era Shōwa", "Se aprobó la primera constitución", "Se inauguró el metro de Tokio", "Se firmó el tratado de paz"], answer: 0, fact: "Hirohito asumió el trono iniciando el período Shōwa." },
+      { category: "Tradiciones", q: "¿Qué nombre recibe en Alemania el calendario con ventanillas que cuenta los días hasta Nochebuena?", options: ["Calendario de Adviento", "Calendario Gregoriano", "Almanaque de Solsticio", "Tabla de Cuaresma"], answer: 0, fact: "Se popularizó comercialmente a principios del siglo XX en Múnich." },
+      { category: "Tradiciones", q: "¿En qué país es popular el 'Feast of the Seven Fishes' en la víspera de Navidad?", options: ["Italia (y comunidades italoamericanas)", "Noruega", "Portugal", "Hungría"], answer: 0, fact: "Es la cena tradicional de vigilia 'La Vigilia' con platos de pescado y mariscos." }
+    ];
+
+    const QUESTIONS_PER_ROUND = 3;
+    const LETTERS = ["A", "B", "C", "D"];
+
+    const state = {
+      deck: [],
+      usedQuestionIndices: new Set(),
+      currentIndex: 0,
+      locked: false,
+      used5050: false,
+      usedPhone: false,
+      usedAudience: false,
+      eliminatedOptions: new Set()
+    };
+
+    const startScreen = document.getElementById("startScreen");
+    const gameScreen = document.getElementById("gameScreen");
+    const endScreen = document.getElementById("endScreen");
+    const confettiContainer = document.getElementById("confettiContainer");
+
+    const toggleSoundBtn = document.getElementById("toggleSoundBtn");
+    const soundIcon = document.getElementById("soundIcon");
+    const soundLabel = document.getElementById("soundLabel");
+
+    const remainingDeckBadge = document.getElementById("remainingDeckBadge");
+    const startGameBtn = document.getElementById("startGameBtn");
+
+    const questionCounter = document.getElementById("questionCounter");
+    const stepPills = document.querySelectorAll(".step-pill");
+    const categoryBadge = document.getElementById("categoryBadge");
+    const statusMessage = document.getElementById("statusMessage");
+    const questionText = document.getElementById("questionText");
+    const optionButtons = document.querySelectorAll(".answer-btn");
+
+    const lifeline5050 = document.getElementById("lifeline5050");
+    const lifelinePhone = document.getElementById("lifelinePhone");
+    const lifelineAudience = document.getElementById("lifelineAudience");
+
+    const feedbackPanel = document.getElementById("feedbackPanel");
+    const feedbackTitle = document.getElementById("feedbackTitle");
+    const feedbackDetail = document.getElementById("feedbackDetail");
+    const nextQuestionBtn = document.getElementById("nextQuestionBtn");
+
+    const lifelineModal = document.getElementById("lifelineModal");
+    const lifelineModalTitle = document.getElementById("lifelineModalTitle");
+    const lifelineModalBody = document.getElementById("lifelineModalBody");
+    const closeLifelineModal = document.getElementById("closeLifelineModal");
+    const confirmLifelineModal = document.getElementById("confirmLifelineModal");
+
+    const endCard = document.getElementById("endCard");
+    const endEmoji = document.getElementById("endEmoji");
+    const endSubtitle = document.getElementById("endSubtitle");
+    const endTitle = document.getElementById("endTitle");
+    const endSummary = document.getElementById("endSummary");
+    const playAgainBtn = document.getElementById("playAgainBtn");
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function updateRemainingBadge() {
+      const remaining = QUESTIONS_BANK.length - state.usedQuestionIndices.size;
+      if (remainingDeckBadge) remainingDeckBadge.textContent = `${remaining}/${QUESTIONS_BANK.length}`;
+    }
+
+    function drawRoundQuestions(count) {
+      let available = [];
+      for (let i = 0; i < QUESTIONS_BANK.length; i++) {
+        if (!state.usedQuestionIndices.has(i)) available.push(i);
+      }
+      if (available.length < count) {
+        state.usedQuestionIndices.clear();
+        available = Array.from({ length: QUESTIONS_BANK.length }, (_, i) => i);
+      }
+      const chosenIndices = shuffle(available).slice(0, count);
+      chosenIndices.forEach((idx) => state.usedQuestionIndices.add(idx));
+      updateRemainingBadge();
+      return chosenIndices.map((idx) => QUESTIONS_BANK[idx]);
+    }
+
+    function launchConfetti() {
+      confettiContainer.innerHTML = "";
+      confettiContainer.classList.remove("hidden");
+      const colors = ["#fde047", "#f5c542", "#ffffff", "#38bdf8", "#fbbf24", "#4ade80"];
+      for (let i = 0; i < 90; i++) {
+        const piece = document.createElement("div");
+        piece.className = "confetti-piece";
+        piece.style.left = Math.random() * 100 + "%";
+        piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.setProperty("--fall-dur", (2.4 + Math.random() * 2.4).toFixed(2) + "s");
+        piece.style.setProperty("--fall-delay", (Math.random() * 1.1).toFixed(2) + "s");
+        piece.style.width = (7 + Math.random() * 7) + "px";
+        piece.style.height = (10 + Math.random() * 10) + "px";
+        confettiContainer.appendChild(piece);
+      }
+    }
+
+    function stopConfetti() {
+      confettiContainer.classList.add("hidden");
+      confettiContainer.innerHTML = "";
+    }
+
+    function createSparkles() {
+      const container = document.getElementById("sparkles");
+      for (let i = 0; i < 42; i++) {
+        const s = document.createElement("div");
+        s.className = "sparkle";
+        s.style.left = Math.random() * 100 + "%";
+        s.style.top = Math.random() * 100 + "%";
+        s.style.setProperty("--dur", (2.8 + Math.random() * 4.5).toFixed(2) + "s");
+        s.style.setProperty("--delay", (Math.random() * 4).toFixed(2) + "s");
+        const size = 2 + Math.random() * 3.5;
+        s.style.width = size + "px";
+        s.style.height = size + "px";
+        container.appendChild(s);
+      }
+    }
+
+    function renderSteps() {
+      stepPills.forEach((pill, idx) => {
+        pill.classList.remove("current", "passed");
+        if (idx < state.currentIndex) {
+          pill.classList.add("passed");
+          pill.textContent = "✓";
+        } else if (idx === state.currentIndex) {
+          pill.classList.add("current");
+          pill.textContent = String(idx + 1);
+        } else {
+          pill.textContent = String(idx + 1);
+        }
+      });
+    }
+
+    function renderQuestion() {
+      const currentQ = state.deck[state.currentIndex];
+      state.locked = false;
+      state.eliminatedOptions.clear();
+
+      questionCounter.textContent = `${state.currentIndex + 1}/${QUESTIONS_PER_ROUND}`;
+      categoryBadge.textContent = currentQ.category;
+      statusMessage.textContent = "";
+      questionText.textContent = currentQ.q;
+      feedbackPanel.classList.add("hidden");
+
+      optionButtons.forEach((btn, idx) => {
+        btn.disabled = false;
+        btn.classList.remove("eliminated", "selected", "correct", "wrong");
+        btn.querySelector(".opt-text").textContent = currentQ.options[idx];
+      });
+
+      renderSteps();
+    }
+
+    function startGame() {
+      sfx.init();
+      stopConfetti();
+      state.deck = drawRoundQuestions(QUESTIONS_PER_ROUND);
+      state.currentIndex = 0;
+      state.used5050 = false;
+      state.usedPhone = false;
+      state.usedAudience = false;
+
+      lifeline5050.disabled = false;
+      lifeline5050.classList.remove("used");
+      lifelinePhone.disabled = false;
+      lifelinePhone.classList.remove("used");
+      lifelineAudience.disabled = false;
+      lifelineAudience.classList.remove("used");
+
+      startScreen.classList.add("hidden");
+      endScreen.classList.add("hidden");
+      gameScreen.classList.remove("hidden");
+
+      renderQuestion();
+    }
+
+    function handleAnswer(selectedIdx) {
+      if (state.locked || state.eliminatedOptions.has(selectedIdx)) return;
+      state.locked = true;
+
+      const currentQ = state.deck[state.currentIndex];
+      const selectedBtn = optionButtons[selectedIdx];
+      const correctBtn = optionButtons[currentQ.answer];
+
+      optionButtons.forEach((btn) => (btn.disabled = true));
+      selectedBtn.classList.add("selected");
+      statusMessage.textContent = "¿Última palabra...?";
+      sfx.lockIn();
+
+      setTimeout(() => {
+        selectedBtn.classList.remove("selected");
+        if (selectedIdx === currentQ.answer) {
+          selectedBtn.classList.add("correct");
+          statusMessage.textContent = "¡Correcto!";
+          sfx.correct();
+
+          const isLast = state.currentIndex === QUESTIONS_PER_ROUND - 1;
+          if (isLast) {
+            state.currentIndex = QUESTIONS_PER_ROUND;
+            renderSteps();
+            setTimeout(() => {
+              showEndScreen("victory", "¡Felicitaciones! Anda a elegir tu regalo", "Respondiste correctamente las 3 preguntas seguidas de efemérides navideñas.");
+            }, 950);
+          } else {
+            feedbackTitle.textContent = `¡Correcto! (${state.currentIndex + 1}/${QUESTIONS_PER_ROUND})`;
+            feedbackTitle.className = "text-sm font-extrabold uppercase tracking-wider text-emerald-300 mb-0.5";
+            feedbackDetail.textContent = currentQ.fact;
+            nextQuestionBtn.textContent = "Siguiente pregunta";
+            feedbackPanel.classList.remove("hidden");
+          }
+        } else {
+          selectedBtn.classList.add("wrong");
+          correctBtn.classList.add("correct");
+          statusMessage.textContent = "Respuesta incorrecta";
+          sfx.wrong();
+
+          setTimeout(() => {
+            showEndScreen(
+              "defeat",
+              "Espera a tu siguiente turno para girar la rueda",
+              `La respuesta correcta era <strong>${LETTERS[currentQ.answer]}: "${currentQ.options[currentQ.answer]}"</strong>.<br><span class="text-xs sm:text-sm text-sky-200/85 mt-2 block">${currentQ.fact}</span>`
+            );
+          }, 1650);
+        }
+      }, 1150);
+    }
+
+    function showEndScreen(type, title, summaryHtml) {
+      gameScreen.classList.add("hidden");
+      endScreen.classList.remove("hidden");
+
+      if (type === "victory") {
+        endEmoji.textContent = "🎁";
+        endSubtitle.textContent = "¡3 de 3 acertadas!";
+        endTitle.className = "text-2xl sm:text-4xl font-black text-amber-300 mb-5 leading-tight";
+        endCard.classList.add("border-amber-400/90");
+        endCard.classList.remove("border-rose-400/70");
+        sfx.victory();
+        launchConfetti();
+      } else {
+        endEmoji.textContent = "🎡";
+        endSubtitle.textContent = "Respuesta incorrecta";
+        endTitle.className = "text-2xl sm:text-3xl font-black text-rose-300 mb-5 leading-tight";
+        endCard.classList.remove("border-amber-400/90");
+        endCard.classList.add("border-rose-400/70");
+        stopConfetti();
+      }
+
+      endTitle.textContent = title;
+      endSummary.innerHTML = summaryHtml;
+    }
+
+    function openLifelineModal(title, htmlContent) {
+      lifelineModalTitle.innerHTML = title;
+      lifelineModalBody.innerHTML = htmlContent;
+      lifelineModal.classList.remove("hidden");
+    }
+
+    function use5050() {
+      if (state.locked || state.used5050) return;
+      state.used5050 = true;
+      lifeline5050.disabled = true;
+      lifeline5050.classList.add("used");
+      sfx.lifeline();
+
+      const currentQ = state.deck[state.currentIndex];
+      const wrongIndices = [0, 1, 2, 3].filter((i) => i !== currentQ.answer);
+      shuffle(wrongIndices).slice(0, 2).forEach((idx) => {
+        state.eliminatedOptions.add(idx);
+        optionButtons[idx].classList.add("eliminated");
+        optionButtons[idx].disabled = true;
+      });
+    }
+
+    function usePhone() {
+      if (state.locked || state.usedPhone) return;
+      state.usedPhone = true;
+      lifelinePhone.disabled = true;
+      lifelinePhone.classList.add("used");
+      sfx.lifeline();
+
+      const currentQ = state.deck[state.currentIndex];
+      const friends = ["Lucas (historiador)", "Sofía (fan del cine)", "Martín (aficionado a las efemérides)"];
+      const friend = friends[Math.floor(Math.random() * friends.length)];
+      const correctIdx = currentQ.answer;
+      const activeWrong = [0, 1, 2, 3].filter((i) => i !== correctIdx && !state.eliminatedOptions.has(i));
+
+      const roll = Math.random();
+      let outcome = "confident";
+      if (roll >= 0.5 && roll < 0.8 && activeWrong.length > 0) outcome = "ambiguous";
+      else if (roll >= 0.8 && activeWrong.length > 0) outcome = "wrong";
+
+      let quoteHtml = "";
+      if (outcome === "confident") {
+        const confidence = 78 + Math.floor(Math.random() * 18);
+        quoteHtml = `"¡Hola! Justo leí sobre esto hace poco. Estoy casi seguro (${confidence}%) de que es la <strong>${LETTERS[correctIdx]}: ${currentQ.options[correctIdx]}</strong>. ¡Mucha suerte!"`;
+      } else if (outcome === "ambiguous") {
+        const altWrong = shuffle(activeWrong)[0];
+        const pair = shuffle([correctIdx, altWrong]);
+        quoteHtml = `"Mmm... no te lo puedo asegurar al 100%, pero dudo entre dos: <strong>${LETTERS[pair[0]]}: ${currentQ.options[pair[0]]}</strong> o <strong>${LETTERS[pair[1]]}: ${currentQ.options[pair[1]]}</strong>. Revisá bien antes de cerrar."`;
+      } else {
+        const wrongPick = shuffle(activeWrong)[0];
+        const confidence = 55 + Math.floor(Math.random() * 25);
+        quoteHtml = `"Perdón, no estoy del todo seguro, pero a mí me suena que es la <strong>${LETTERS[wrongPick]}: ${currentQ.options[wrongPick]}</strong> (${confidence}%). ¡Ojo, capaz me equivoco!"`;
+      }
+
+      openLifelineModal(
+        "<span>📞</span> Llamada a un amigo",
+        `<div class="rounded-xl border border-sky-400/40 bg-slate-950/60 p-4 mb-3">
+          <p class="text-xs uppercase tracking-widest text-amber-300 font-bold mb-1">Llamando a ${friend}...</p>
+          <p class="italic text-sky-100">${quoteHtml}</p>
+        </div>
+        <p class="text-xs text-sky-300/80">Pista de contexto: Categoría ${currentQ.category}.</p>`
+      );
+    }
+
+    function useAudience() {
+      if (state.locked || state.usedAudience) return;
+      state.usedAudience = true;
+      lifelineAudience.disabled = true;
+      lifelineAudience.classList.add("used");
+      sfx.lifeline();
+
+      const currentQ = state.deck[state.currentIndex];
+      const activeIndices = [0, 1, 2, 3].filter((i) => !state.eliminatedOptions.has(i));
+      const percents = [0, 0, 0, 0];
+
+      const correctShare = 52 + Math.floor(Math.random() * 26);
+      percents[currentQ.answer] = correctShare;
+
+      let remaining = 100 - correctShare;
+      const others = activeIndices.filter((i) => i !== currentQ.answer);
+      others.forEach((idx, pos) => {
+        if (pos === others.length - 1) {
+          percents[idx] = remaining;
+        } else {
+          const share = Math.floor(Math.random() * (remaining + 1));
+          percents[idx] = share;
+          remaining -= share;
+        }
+      });
+
+      const barsHtml = [0, 1, 2, 3].map((i) => {
+        const isOut = state.eliminatedOptions.has(i);
+        return `
+          <div class="flex flex-col items-center gap-1.5 flex-1">
+            <span class="text-xs font-extrabold text-amber-300">${isOut ? "-" : percents[i] + "%"}</span>
+            <div class="w-full h-32 rounded-lg bg-slate-900/90 border border-sky-500/30 flex items-end p-1 overflow-hidden">
+              <div class="w-full rounded bg-gradient-to-t from-sky-500 to-amber-300 transition-all duration-700" style="height: ${isOut ? 0 : percents[i]}%"></div>
+            </div>
+            <span class="text-xs font-black text-sky-100">${LETTERS[i]}</span>
+          </div>`;
+      }).join("");
+
+      openLifelineModal(
+        "<span>📊</span> Ayuda del público",
+        `<p class="text-xs text-sky-200/90 mb-4">Estos son los resultados de la votación del estudio:</p><div class="flex items-end gap-3 px-2">${barsHtml}</div>`
+      );
+    }
+
+    startGameBtn.addEventListener("click", startGame);
+    playAgainBtn.addEventListener("click", startGame);
+    optionButtons.forEach((btn) => btn.addEventListener("click", () => handleAnswer(Number(btn.dataset.index))));
+    nextQuestionBtn.addEventListener("click", () => { state.currentIndex++; renderQuestion(); });
+    lifeline5050.addEventListener("click", use5050);
+    lifelinePhone.addEventListener("click", usePhone);
+    lifelineAudience.addEventListener("click", useAudience);
+
+    toggleSoundBtn.addEventListener("click", () => {
+      sfx.enabled = !sfx.enabled;
+      soundIcon.textContent = sfx.enabled ? "🔊" : "🔇";
+      soundLabel.textContent = sfx.enabled ? "Sonido ON" : "Sonido OFF";
+    });
+
+    closeLifelineModal.addEventListener("click", () => lifelineModal.classList.add("hidden"));
+    confirmLifelineModal.addEventListener("click", () => lifelineModal.classList.add("hidden"));
+    lifelineModal.addEventListener("click", (e) => { if (e.target === lifelineModal) lifelineModal.classList.add("hidden"); });
+
+    createSparkles();
+    updateRemainingBadge();
+  </script>
+</body>
+</html>
